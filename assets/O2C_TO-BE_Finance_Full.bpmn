@@ -1,0 +1,1594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs" targetNamespace="urn:o2c:TO-BE:v2" exporter="Camunda Modeler" exporterVersion="5.54.0">
+  <bpmn:signal id="Signal_Proof" name="Proof of Delivery Attached" />
+  <bpmn:collaboration id="Collaboration">
+    <bpmn:participant id="Customer" name="Customer (External)" />
+    <bpmn:participant id="Company" name="O2C TO-BE (Target Process)" processRef="Process" />
+    <bpmn:participant id="Insurer" name="Credit Insurer (External)" />
+    <bpmn:participant id="Transport" name="Transport System (External)" />
+    <bpmn:participant id="Bank" name="Bank (External)" />
+    <bpmn:messageFlow id="Msg_1" name="Submit PO (portal or EDI)" sourceRef="Customer" targetRef="Start_PO" />
+    <bpmn:messageFlow id="Msg_2" name="e-invoice via Peppol" sourceRef="T_Peppol" targetRef="Customer" />
+    <bpmn:messageFlow id="Msg_3" name="View invoice and pay with reference" sourceRef="T_Portal" targetRef="Customer" />
+    <bpmn:messageFlow id="Msg_4" name="Submit dispute" sourceRef="Customer" targetRef="S_Disp" />
+    <bpmn:messageFlow id="Msg_5" name="Insurer risk score (BR-19)" sourceRef="Insurer" targetRef="T_Risk" />
+    <bpmn:messageFlow id="Msg_6" name="Proof of delivery (ePOD)" sourceRef="Transport" targetRef="S_Proof" />
+    <bpmn:messageFlow id="Msg_7" name="Bank statement" sourceRef="Bank" targetRef="C_Bank" />
+    <bpmn:textAnnotation id="Legend">
+      <bpmn:text>Colour legend: Green = automatic step | Yellow = human decision or approval | Red = exception path | Blue = connection to another system. Note: BR-14 (intercompany billing), BR-17 (freight audit) and BR-20 (predictive DSO) are omitted from the main diagram for readability.</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:collaboration>
+  <bpmn:process id="Process" isExecutable="false">
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="L_LOG" name="Logistics / Warehouse (Integrated)">
+        <bpmn:flowNodeRef>T_Deliv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_PGI</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Proof</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Attach</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Proof</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_FIN" name="Finance">
+        <bpmn:flowNodeRef>T_Credit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Credit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Night</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Risk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Risk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_ePODReq</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Proof</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_BillMode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Inv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Prov</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_ProvSend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_BillBlock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Proof</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_RevCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_RevProv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Final</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_GTN</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Rev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Output</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Bank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Import</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Match</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Conf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Clear</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Queue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Diff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Clear</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Case</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Closed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Route</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Dispute</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Res</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_CM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_WO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Dun</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Dun</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Lvl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_DunEsc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_DunEsc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Rem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Month</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Settle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Settle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_SLA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_HardRel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Hard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_HardAppr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Escal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Paid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Escal</bpmn:flowNodeRef>
+        <bpmn:childLaneSet id="L_FIN_set">
+          <bpmn:lane id="L_TRE" name="Treasury">
+            <bpmn:flowNodeRef>C_Bank</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Import</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="L_AR" name="Accounts Receivable / Collections">
+            <bpmn:flowNodeRef>T_Match</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Conf</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Clear</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Queue</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Diff</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Clear</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Case</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Close</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Closed</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Route</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>SP_Dispute</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Res</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_CM</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_WO</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>S_Dun</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Dun</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Lvl</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_DunEsc</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_DunEsc</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Rem</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>B_SLA</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Escal</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Paid</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Escal</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="L_BILL" name="Billing">
+            <bpmn:flowNodeRef>GW_ePODReq</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Proof</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_BillMode</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Inv</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Prov</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_ProvSend</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_BillBlock</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Alert</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>C_Proof</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_RevCheck</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_RevProv</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Final</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_GTN</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Rev</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Output</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>S_Month</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Settle</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Settle</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="L_ORD" name="Order Management">
+            <bpmn:flowNodeRef>T_Confirm</bpmn:flowNodeRef>
+          </bpmn:lane>
+          <bpmn:lane id="L_CRED" name="Credit Management">
+            <bpmn:flowNodeRef>T_Credit</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_Credit</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>S_Night</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_Risk</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Risk</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>GW_HardRel</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>E_Hard</bpmn:flowNodeRef>
+            <bpmn:flowNodeRef>T_HardAppr</bpmn:flowNodeRef>
+          </bpmn:lane>
+        </bpmn:childLaneSet>
+      </bpmn:lane>
+      <bpmn:lane id="L_MDG" name="Master Data Governance (Contracts and Pricing)">
+        <bpmn:flowNodeRef>S_MDG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_MDGRev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_MDGMaint</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_MDGScore</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_MDG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>U_Monthly</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_SALES" name="Sales / Key Account Management">
+        <bpmn:flowNodeRef>T_SO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Price</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Override</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Apply</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_SYS" name="IT / SAP Systems (S/4HANA Cloud + SAP BTP Add-On Platform)">
+        <bpmn:flowNodeRef>T_Peppol</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Day</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Dash</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_Dash</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_PORTAL" name="Self-Service Portal and Order Intake">
+        <bpmn:flowNodeRef>Start_PO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Portal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Disp</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_PO" name="Purchase Order Received">
+      <bpmn:documentation>Orders arrive through the customer portal, EDI or email (BR-12).</bpmn:documentation>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_SO" name="Create Sales Order">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_Price" name="Find Contract Price Automatically">
+      <bpmn:documentation>BR-01. The system reads the governed contract price records (see Master Data Governance lane).</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:property id="Property_0cfm0u5" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="Assoc_2">
+        <bpmn:sourceRef>DS_Price</bpmn:sourceRef>
+        <bpmn:targetRef>Property_0cfm0u5</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Override" name="Manual Price Change Requested?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Approve" name="Dual Approval: Sales Director + Head of O2C">
+      <bpmn:documentation>BR-01. No manual price change without two approvers.</bpmn:documentation>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Approved" name="Price Change Approved?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Apply" name="Apply Approved Price and Log Change">
+      <bpmn:documentation>The change is stored in the change history (audit trail).</bpmn:documentation>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Credit" name="Check Credit Limit and Risk Class">
+      <bpmn:documentation>BR-08. Uses the risk class and limit that were calculated overnight.</bpmn:documentation>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Credit" name="Credit Decision">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="S_Night" name="Every Night">
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Risk" name="Calculate Risk Class and Credit Limit">
+      <bpmn:documentation>BR-08. Inputs: payment history, DSO trend, financial score, credit insurance score. BR-19 adds the automated insurer data feed.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:properties>
+          <camunda:property />
+        </camunda:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_Risk" name="Risk Class Updated">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_Confirm" name="Confirm Order">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Deliv" name="Create Delivery">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_PGI" name="Post Goods Issue">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_ePODReq" name="Cold-chain or ePOD Required?">
+      <bpmn:documentation>Only cold-chain products or deliveries where ePOD is mandatory go through the Proof of Delivery check. Other deliveries proceed directly to standard invoicing.</bpmn:documentation>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_74</bpmn:outgoing>
+      <bpmn:outgoing>Flow_75</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_Proof" name="Proof of Delivery Available?">
+      <bpmn:incoming>Flow_75</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_BillMode" name="Optional Billing Block?">
+      <bpmn:documentation>Optional billing block per customer or product when ePOD is missing. Default creates a provisional invoice; alternatively, a billing block holds invoicing until ePOD arrives.</bpmn:documentation>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_76</bpmn:outgoing>
+      <bpmn:outgoing>Flow_77</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Inv" name="Create Invoice">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:incoming>Flow_74</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Prov" name="Create Provisional Invoice (Revenue Deferred)">
+      <bpmn:documentation>BR-04. Default when ePOD is missing. Posts provisional invoice with revenue deferred and triggers dispatch of the provisional copy to the customer (marked pending ePOD).</bpmn:documentation>
+      <bpmn:incoming>Flow_76</bpmn:incoming>
+      <bpmn:outgoing>Flow_82</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="T_ProvSend" name="Send Provisional Invoice / Notice to Customer">
+      <bpmn:documentation>Dispatches the provisional invoice (clearly marked as provisional / pending ePOD) to the customer so billing communication is explicit before finalization.</bpmn:documentation>
+      <bpmn:incoming>Flow_82</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="T_BillBlock" name="Apply Billing Block (Hold Invoice)">
+      <bpmn:documentation>BR-04. Optional billing block per customer or product: holds invoice creation and customer dispatch until ePOD is attached.</bpmn:documentation>
+      <bpmn:incoming>Flow_77</bpmn:incoming>
+      <bpmn:outgoing>Flow_78</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Alert" name="Alert Logistics Automatically">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:incoming>Flow_78</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="C_Proof" name="Proof (ePOD) Attached">
+      <bpmn:documentation>Waits until the proof-of-delivery intake process (Logistics lane) attaches the proof.</bpmn:documentation>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+      <bpmn:signalEventDefinition signalRef="Signal_Proof" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_RevCheck" name="Provisional Invoice Exists?">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_79</bpmn:outgoing>
+      <bpmn:outgoing>Flow_81</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_RevProv" name="Reverse Provisional Invoice">
+      <bpmn:documentation>Reverses the provisional invoice once ePOD is attached, prior to creating the final invoice.</bpmn:documentation>
+      <bpmn:incoming>Flow_79</bpmn:incoming>
+      <bpmn:outgoing>Flow_80</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_Final" name="Finalize Invoice with Proof">
+      <bpmn:incoming>Flow_80</bpmn:incoming>
+      <bpmn:incoming>Flow_81</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:startEvent id="S_Proof" name="Proof of Delivery Received">
+      <bpmn:documentation>BR-04. Time, GPS and temperature log arrive from the transport system in real time.</bpmn:documentation>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Attach" name="Attach Proof to Delivery and Invoice Automatically">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_Proof" name="Proof Stored">
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:signalEventDefinition signalRef="Signal_Proof" />
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_GTN" name="Calculate and Book GTN Deductions">
+      <bpmn:documentation>BR-03. Rebate, chargeback, return and price protection are booked as separate accounting lines. GTN = gross-to-net deductions.</bpmn:documentation>
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Rev" name="Recognize Revenue (Delivery + Proof)">
+      <bpmn:documentation>BR-16 (Should).</bpmn:documentation>
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Output" name="Create Invoice Output with QR Code and Payment Reference">
+      <bpmn:documentation>BR-06. The QR-code PDF is also the fallback for customers who cannot receive e-invoices.</bpmn:documentation>
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="T_Peppol" name="Send e-Invoice via Peppol Network">
+      <bpmn:documentation>BR-09. Status is returned to SAP per invoice.</bpmn:documentation>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="T_Portal" name="Show Invoice in Customer Portal">
+      <bpmn:documentation>BR-12. The payment reference is pre-filled for the customer.</bpmn:documentation>
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="C_Bank" name="Bank Statement Received">
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="T_Import" name="Import Daily Bank Statement File">
+      <bpmn:documentation>BR-05 (daily file import). BR-18 adds the direct multi-bank connection.</bpmn:documentation>
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Match" name="Match Payments to Open Invoices Automatically">
+      <bpmn:documentation>BR-05. SAP Cash Application (machine learning). Target at least 80% automatic.</bpmn:documentation>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Conf" name="Match Confidence at Least 80%?">
+      <bpmn:documentation>This decision threshold is separate from the overall auto-match rate target.</bpmn:documentation>
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Clear" name="Clear Payment Automatically">
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:outgoing>Flow_42</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_Queue" name="Work Exception Queue: Choose from Top 3 Suggestions">
+      <bpmn:documentation>The clerk's choice trains the model.</bpmn:documentation>
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+      <bpmn:outgoing>Flow_43</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Diff" name="Payment Difference Found?">
+      <bpmn:incoming>Flow_42</bpmn:incoming>
+      <bpmn:incoming>Flow_43</bpmn:incoming>
+      <bpmn:outgoing>Flow_44</bpmn:outgoing>
+      <bpmn:outgoing>Flow_45</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_Clear" name="Payment Cleared">
+      <bpmn:incoming>Flow_44</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="S_Disp" name="Dispute Submitted (Portal or Email)">
+      <bpmn:documentation>BR-12 portal, BR-07 email intake.</bpmn:documentation>
+      <bpmn:outgoing>Flow_46</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Case" name="Create Dispute Case with Standard Code">
+      <bpmn:documentation>BR-07. Six codes: PRICING, POD_MISSING, QUALITY, GTN_VARIANCE, TERMS, OTHER.</bpmn:documentation>
+      <bpmn:incoming>Flow_45</bpmn:incoming>
+      <bpmn:incoming>Flow_46</bpmn:incoming>
+      <bpmn:outgoing>Flow_47</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Case Valid?">
+      <bpmn:incoming>Flow_47</bpmn:incoming>
+      <bpmn:outgoing>Flow_48</bpmn:outgoing>
+      <bpmn:outgoing>Flow_50</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Close" name="Close Case and Inform Customer">
+      <bpmn:incoming>Flow_48</bpmn:incoming>
+      <bpmn:outgoing>Flow_49</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_Closed" name="Dispute Closed (Invalid / Rejected)">
+      <bpmn:incoming>Flow_49</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_Route" name="Route to Owner per RACI and Start SLA Timer">
+      <bpmn:documentation>BR-07. SLA &amp; Owner (per 02-stakeholder-map.md Dispute-Type RACI): PRICING = 5 days (SH-08 Contracts/Pricing Admin), POD_MISSING = 3 days (SH-09 Logistics/Warehouse Lead), QUALITY = 10 days (SH-09 Logistics/Warehouse Lead), GTN_VARIANCE = 10 days (SH-15 Finance Controller), TERMS = 10 days (SH-03 AR Team Lead), OTHER = 10 days (SH-03 AR Team Lead). SLA timer runs hourly/event-driven from routing through resolution.</bpmn:documentation>
+      <bpmn:incoming>Flow_50</bpmn:incoming>
+      <bpmn:outgoing>Flow_51</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:subProcess id="SP_Dispute" name="Investigate and Resolve Dispute">
+      <bpmn:documentation>BR-07. Encompasses both collaboration/investigation (T_Collab) and resolution (T_Resolve) so that the non-interrupting SLA boundary timer (B_SLA) counts total elapsed time across both steps.</bpmn:documentation>
+      <bpmn:incoming>Flow_51</bpmn:incoming>
+      <bpmn:outgoing>Flow_53</bpmn:outgoing>
+      <bpmn:startEvent id="SP_Start" name="Start Investigation">
+        <bpmn:outgoing>SP_Flow_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="T_Collab" name="Investigate with Sales / Key Account Manager">
+        <bpmn:incoming>SP_Flow_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_52</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="T_Resolve" name="Resolve Dispute (Use Linked Proof)">
+        <bpmn:incoming>Flow_52</bpmn:incoming>
+        <bpmn:outgoing>SP_Flow_2</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="SP_End" name="Investigation Complete">
+        <bpmn:incoming>SP_Flow_2</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="SP_Flow_1" sourceRef="SP_Start" targetRef="T_Collab" />
+      <bpmn:sequenceFlow id="Flow_52" sourceRef="T_Collab" targetRef="T_Resolve" />
+      <bpmn:sequenceFlow id="SP_Flow_2" sourceRef="T_Resolve" targetRef="SP_End" />
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="GW_Res" name="Resolution?">
+      <bpmn:incoming>Flow_53</bpmn:incoming>
+      <bpmn:outgoing>Flow_56</bpmn:outgoing>
+      <bpmn:outgoing>Flow_57</bpmn:outgoing>
+      <bpmn:outgoing>Flow_58</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_CM" name="Credit Memo Issued">
+      <bpmn:incoming>Flow_56</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="E_WO" name="Write-Off Posted">
+      <bpmn:incoming>Flow_57</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="S_MDG" name="Contract, Customer or Material Change Requested">
+      <bpmn:documentation>Master data governance: changes follow request, approval and release (SH-08 contracts, SH-12 customers and materials).</bpmn:documentation>
+      <bpmn:outgoing>Flow_59</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_MDGRev" name="Review and Approve Change">
+      <bpmn:incoming>Flow_59</bpmn:incoming>
+      <bpmn:outgoing>Flow_60</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_MDGMaint" name="Maintain Record with Version History">
+      <bpmn:documentation>BR-02. Contract price records keep versions and validity dates.</bpmn:documentation>
+      <bpmn:incoming>Flow_60</bpmn:incoming>
+      <bpmn:outgoing>Flow_61</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_1">
+        <bpmn:targetRef>DS_Price</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_MDGScore" name="Update Data Quality Scorecard">
+      <bpmn:documentation>BR-15. Monthly scorecard and alerts.</bpmn:documentation>
+      <bpmn:incoming>Flow_61</bpmn:incoming>
+      <bpmn:incoming>Flow_03xeh1l</bpmn:incoming>
+      <bpmn:outgoing>Flow_62</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_MDG" name="Record Released">
+      <bpmn:incoming>Flow_62</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DS_Price" name="Contract Price Records" />
+    <bpmn:startEvent id="S_Day" name="Every Day">
+      <bpmn:outgoing>Flow_63</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Dash" name="Refresh DSO Dashboard (DSO, Aging, Disputes, Cash Application, GTN Variance)">
+      <bpmn:documentation>BR-10. Refreshed daily.</bpmn:documentation>
+      <bpmn:incoming>Flow_63</bpmn:incoming>
+      <bpmn:outgoing>Flow_64</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_Dash" name="Dashboard Updated">
+      <bpmn:incoming>Flow_64</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="S_Dun" name="Every Day (Dunning Run)">
+      <bpmn:outgoing>Flow_65</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Dun" name="Run Automatic Dunning (Skips Disputed Invoices)">
+      <bpmn:documentation>BR-13.</bpmn:documentation>
+      <bpmn:incoming>Flow_65</bpmn:incoming>
+      <bpmn:outgoing>Flow_66</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Lvl" name="Dunning Level 3 Reached?">
+      <bpmn:incoming>Flow_66</bpmn:incoming>
+      <bpmn:outgoing>Flow_67</bpmn:outgoing>
+      <bpmn:outgoing>Flow_68</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_DunEsc" name="Escalate to Credit Manager and Key Account Manager">
+      <bpmn:incoming>Flow_67</bpmn:incoming>
+      <bpmn:outgoing>Flow_69</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_DunEsc" name="Escalated">
+      <bpmn:incoming>Flow_69</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="E_Rem" name="Reminders Sent">
+      <bpmn:incoming>Flow_68</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="S_Month" name="Every Month End">
+      <bpmn:outgoing>Flow_70</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Settle" name="Run Monthly GTN Settlement and Post Differences">
+      <bpmn:documentation>BR-11.</bpmn:documentation>
+      <bpmn:incoming>Flow_70</bpmn:incoming>
+      <bpmn:outgoing>Flow_71</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_Settle" name="Differences Posted">
+      <bpmn:incoming>Flow_71</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="B_SLA" name="SLA 80% Reached (Hourly / Event-Driven Timer)" cancelActivity="false" attachedToRef="SP_Dispute">
+      <bpmn:documentation>Non-interrupting hourly/event-driven timer attached to the Investigate and Resolve Dispute sub-process (T_Collab + T_Resolve): escalation triggers precisely at 80% of the SLA (e.g., 2.4 days / 57.6h for POD_MISSING, 4 days / 96h for PRICING, 8 days / 192h for QUALITY, GTN_VARIANCE, TERMS, OTHER) while the case stays open.</bpmn:documentation>
+      <bpmn:outgoing>Flow_54</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_PO" targetRef="T_SO" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="T_SO" targetRef="T_Price" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T_Price" targetRef="GW_Override" />
+    <bpmn:sequenceFlow id="Flow_7" name="Yes" sourceRef="GW_Override" targetRef="T_Approve" />
+    <bpmn:sequenceFlow id="Flow_8" name="No" sourceRef="GW_Override" targetRef="T_Credit" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T_Approve" targetRef="GW_Approved" />
+    <bpmn:sequenceFlow id="Flow_10" name="Yes" sourceRef="GW_Approved" targetRef="T_Apply" />
+    <bpmn:sequenceFlow id="Flow_11" name="No" sourceRef="GW_Approved" targetRef="T_Credit" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T_Apply" targetRef="T_Credit" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T_Credit" targetRef="GW_Credit" />
+    <bpmn:sequenceFlow id="Flow_14" name="Hard block (07-10)" sourceRef="GW_Credit" targetRef="T_HardAppr" />
+    <bpmn:sequenceFlow id="Flow_15" name="Soft block (warning, 04-06)" sourceRef="GW_Credit" targetRef="T_Confirm" />
+    <bpmn:sequenceFlow id="Flow_16" name="OK (01-03)" sourceRef="GW_Credit" targetRef="T_Confirm" />
+    <bpmn:sequenceFlow id="Flow_72" sourceRef="T_HardAppr" targetRef="GW_HardRel" />
+    <bpmn:sequenceFlow id="Flow_17" name="Released" sourceRef="GW_HardRel" targetRef="T_Confirm" />
+    <bpmn:sequenceFlow id="Flow_73" name="Rejected" sourceRef="GW_HardRel" targetRef="E_Hard" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="S_Night" targetRef="T_Risk" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="T_Risk" targetRef="E_Risk" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="T_Confirm" targetRef="T_Deliv" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="T_Deliv" targetRef="T_PGI" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="T_PGI" targetRef="GW_ePODReq" />
+    <bpmn:sequenceFlow id="Flow_74" name="No (Standard)" sourceRef="GW_ePODReq" targetRef="T_Inv" />
+    <bpmn:sequenceFlow id="Flow_75" name="Yes" sourceRef="GW_ePODReq" targetRef="GW_Proof" />
+    <bpmn:sequenceFlow id="Flow_23" name="Yes" sourceRef="GW_Proof" targetRef="T_Inv" />
+    <bpmn:sequenceFlow id="Flow_24" name="No" sourceRef="GW_Proof" targetRef="GW_BillMode" />
+    <bpmn:sequenceFlow id="Flow_76" name="No (Default)" sourceRef="GW_BillMode" targetRef="T_Prov" />
+    <bpmn:sequenceFlow id="Flow_77" name="Yes (Block)" sourceRef="GW_BillMode" targetRef="T_BillBlock" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="T_Inv" targetRef="T_GTN" />
+    <bpmn:sequenceFlow id="Flow_82" sourceRef="T_Prov" targetRef="T_ProvSend" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="T_ProvSend" targetRef="T_Alert" />
+    <bpmn:sequenceFlow id="Flow_78" sourceRef="T_BillBlock" targetRef="T_Alert" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="T_Alert" targetRef="C_Proof" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="C_Proof" targetRef="GW_RevCheck" />
+    <bpmn:sequenceFlow id="Flow_79" name="Yes" sourceRef="GW_RevCheck" targetRef="T_RevProv" />
+    <bpmn:sequenceFlow id="Flow_80" sourceRef="T_RevProv" targetRef="T_Final" />
+    <bpmn:sequenceFlow id="Flow_81" name="No (Block)" sourceRef="GW_RevCheck" targetRef="T_Final" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="T_Final" targetRef="T_GTN" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="S_Proof" targetRef="T_Attach" />
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="T_Attach" targetRef="E_Proof" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="T_GTN" targetRef="T_Rev" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="T_Rev" targetRef="T_Output" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="T_Output" targetRef="T_Peppol" />
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="T_Peppol" targetRef="T_Portal" />
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="T_Portal" targetRef="C_Bank" />
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="C_Bank" targetRef="T_Import" />
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="T_Import" targetRef="T_Match" />
+    <bpmn:sequenceFlow id="Flow_39" sourceRef="T_Match" targetRef="GW_Conf" />
+    <bpmn:sequenceFlow id="Flow_40" name="Yes" sourceRef="GW_Conf" targetRef="T_Clear" />
+    <bpmn:sequenceFlow id="Flow_41" name="No" sourceRef="GW_Conf" targetRef="T_Queue" />
+    <bpmn:sequenceFlow id="Flow_42" sourceRef="T_Clear" targetRef="GW_Diff" />
+    <bpmn:sequenceFlow id="Flow_43" sourceRef="T_Queue" targetRef="GW_Diff" />
+    <bpmn:sequenceFlow id="Flow_44" name="No" sourceRef="GW_Diff" targetRef="E_Clear" />
+    <bpmn:sequenceFlow id="Flow_45" name="Yes" sourceRef="GW_Diff" targetRef="T_Case" />
+    <bpmn:sequenceFlow id="Flow_46" sourceRef="S_Disp" targetRef="T_Case" />
+    <bpmn:sequenceFlow id="Flow_47" sourceRef="T_Case" targetRef="GW_Valid" />
+    <bpmn:sequenceFlow id="Flow_48" name="No" sourceRef="GW_Valid" targetRef="T_Close" />
+    <bpmn:sequenceFlow id="Flow_50" name="Yes" sourceRef="GW_Valid" targetRef="T_Route" />
+    <bpmn:sequenceFlow id="Flow_49" sourceRef="T_Close" targetRef="E_Closed" />
+    <bpmn:sequenceFlow id="Flow_51" sourceRef="T_Route" targetRef="SP_Dispute" />
+    <bpmn:sequenceFlow id="Flow_53" sourceRef="SP_Dispute" targetRef="GW_Res" />
+    <bpmn:sequenceFlow id="Flow_54" sourceRef="B_SLA" targetRef="T_Escal" />
+    <bpmn:sequenceFlow id="Flow_55" sourceRef="T_Escal" targetRef="E_Escal" />
+    <bpmn:sequenceFlow id="Flow_56" name="Credit memo" sourceRef="GW_Res" targetRef="E_CM" />
+    <bpmn:sequenceFlow id="Flow_57" name="Write-off" sourceRef="GW_Res" targetRef="E_WO" />
+    <bpmn:sequenceFlow id="Flow_58" name="Customer pays (rejection)" sourceRef="GW_Res" targetRef="E_Paid" />
+    <bpmn:sequenceFlow id="Flow_59" sourceRef="S_MDG" targetRef="T_MDGRev" />
+    <bpmn:sequenceFlow id="Flow_60" sourceRef="T_MDGRev" targetRef="T_MDGMaint" />
+    <bpmn:sequenceFlow id="Flow_61" sourceRef="T_MDGMaint" targetRef="T_MDGScore" />
+    <bpmn:sequenceFlow id="Flow_62" sourceRef="T_MDGScore" targetRef="E_MDG" />
+    <bpmn:sequenceFlow id="Flow_63" sourceRef="S_Day" targetRef="T_Dash" />
+    <bpmn:sequenceFlow id="Flow_64" sourceRef="T_Dash" targetRef="E_Dash" />
+    <bpmn:sequenceFlow id="Flow_65" sourceRef="S_Dun" targetRef="T_Dun" />
+    <bpmn:sequenceFlow id="Flow_66" sourceRef="T_Dun" targetRef="GW_Lvl" />
+    <bpmn:sequenceFlow id="Flow_67" name="Yes" sourceRef="GW_Lvl" targetRef="T_DunEsc" />
+    <bpmn:sequenceFlow id="Flow_68" name="No" sourceRef="GW_Lvl" targetRef="E_Rem" />
+    <bpmn:sequenceFlow id="Flow_69" sourceRef="T_DunEsc" targetRef="E_DunEsc" />
+    <bpmn:sequenceFlow id="Flow_70" sourceRef="S_Month" targetRef="T_Settle" />
+    <bpmn:sequenceFlow id="Flow_71" sourceRef="T_Settle" targetRef="E_Settle" />
+    <bpmn:exclusiveGateway id="GW_HardRel" name="Hard Block Released?">
+      <bpmn:incoming>Flow_72</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_73</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_Hard" name="Order Rejected (Hard Block)">
+      <bpmn:incoming>Flow_73</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_HardAppr" name="Review Hard Block: Reason Code + Dual Approval (Credit Mgr + Head O2C)">
+      <bpmn:documentation>BR-08 / AC-12-3. Releasing a hard block requires a documented reason code and dual digital approval from Credit Manager and Head of O2C.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_72</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Escal" name="Escalate to Manager">
+      <bpmn:incoming>Flow_54</bpmn:incoming>
+      <bpmn:outgoing>Flow_55</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_Paid" name="Dispute Rejected (Customer Pays)">
+      <bpmn:incoming>Flow_58</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="E_Escal" name="Escalation Sent">
+      <bpmn:incoming>Flow_55</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="U_Monthly" name="Every Month End">
+      <bpmn:outgoing>Flow_03xeh1l</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_1150w3b" />
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_03xeh1l" sourceRef="U_Monthly" targetRef="T_MDGScore" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="DI_Customer" bpmnElement="Customer" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="8115" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Company" bpmnElement="Company" isHorizontal="true">
+        <dc:Bounds x="150" y="210" width="8115" height="2300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_PORTAL" bpmnElement="L_PORTAL" isHorizontal="true">
+        <dc:Bounds x="180" y="210" width="8085" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_SYS" bpmnElement="L_SYS" isHorizontal="true">
+        <dc:Bounds x="180" y="450" width="8085" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_SALES" bpmnElement="L_SALES" isHorizontal="true">
+        <dc:Bounds x="180" y="690" width="8085" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_MDG" bpmnElement="L_MDG" isHorizontal="true">
+        <dc:Bounds x="180" y="830" width="8085" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_FIN" bpmnElement="L_FIN" isHorizontal="true">
+        <dc:Bounds x="180" y="1070" width="8085" height="1200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_CRED" bpmnElement="L_CRED" isHorizontal="true">
+        <dc:Bounds x="210" y="1070" width="8055" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_ORD" bpmnElement="L_ORD" isHorizontal="true">
+        <dc:Bounds x="210" y="1410" width="8055" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_BILL" bpmnElement="L_BILL" isHorizontal="true">
+        <dc:Bounds x="210" y="1550" width="8055" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_AR" bpmnElement="L_AR" isHorizontal="true">
+        <dc:Bounds x="210" y="1790" width="8055" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_TRE" bpmnElement="L_TRE" isHorizontal="true">
+        <dc:Bounds x="210" y="2130" width="8055" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_L_LOG" bpmnElement="L_LOG" isHorizontal="true">
+        <dc:Bounds x="180" y="2270" width="8085" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Start_PO" bpmnElement="Start_PO">
+        <dc:Bounds x="352" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="310" y="300" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_SO" bpmnElement="T_SO">
+        <dc:Bounds x="865" y="725" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Price" bpmnElement="T_Price" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="1055" y="725" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Override" bpmnElement="GW_Override" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="1295" y="735" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1250" y="787" width="140" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Approve" bpmnElement="T_Approve" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="1435" y="725" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Approved" bpmnElement="GW_Approved" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="1675" y="735" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1630" y="711" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Apply" bpmnElement="T_Apply" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="1815" y="725" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Credit" bpmnElement="T_Credit" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="2005" y="1205" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Credit" bpmnElement="GW_Credit" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="2245" y="1215" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2183" y="1253" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Night" bpmnElement="S_Night">
+        <dc:Bounds x="542" y="1322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="500" y="1360" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Risk" bpmnElement="T_Risk" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
+        <dc:Bounds x="675" y="1305" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Risk" bpmnElement="E_Risk">
+        <dc:Bounds x="922" y="1322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880" y="1360" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Confirm" bpmnElement="T_Confirm">
+        <dc:Bounds x="2575" y="1445" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Deliv" bpmnElement="T_Deliv">
+        <dc:Bounds x="2765" y="2305" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_PGI" bpmnElement="T_PGI">
+        <dc:Bounds x="2955" y="2305" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_ePODReq" bpmnElement="GW_ePODReq" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="3135" y="1580" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3095" y="1552" width="130" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Proof" bpmnElement="GW_Proof" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="3210" y="1645" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3165" y="1698" width="140" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_BillMode" bpmnElement="GW_BillMode" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="3290" y="1645" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3260" y="1615" width="110" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Inv" bpmnElement="T_Inv">
+        <dc:Bounds x="3315" y="1568" width="130" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Prov" bpmnElement="T_Prov" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="3365" y="1642" width="115" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_ProvSend" bpmnElement="T_ProvSend" bioc:stroke="#1565c0" bioc:fill="#e1eefb">
+        <dc:Bounds x="3498" y="1642" width="112" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_BillBlock" bpmnElement="T_BillBlock" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="3365" y="1715" width="115" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Alert" bpmnElement="T_Alert" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="3628" y="1642" width="90" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_C_Proof" bpmnElement="C_Proof">
+        <dc:Bounds x="3735" y="1652" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3720" y="1692" width="67" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_RevCheck" bpmnElement="GW_RevCheck" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="3788" y="1645" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3753" y="1615" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_RevProv" bpmnElement="T_RevProv" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="3858" y="1642" width="102" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Final" bpmnElement="T_Final">
+        <dc:Bounds x="3978" y="1642" width="102" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Proof" bpmnElement="S_Proof">
+        <dc:Bounds x="3392" y="2422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3291" y="2460" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Attach" bpmnElement="T_Attach" bioc:stroke="#1565c0" bioc:fill="#e1eefb">
+        <dc:Bounds x="3525" y="2405" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Proof" bpmnElement="E_Proof">
+        <dc:Bounds x="3772" y="2422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3730" y="2460" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_GTN" bpmnElement="T_GTN" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="4095" y="1585" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Rev" bpmnElement="T_Rev" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="4285" y="1585" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Output" bpmnElement="T_Output" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="4475" y="1585" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Peppol" bpmnElement="T_Peppol" bioc:stroke="#1565c0" bioc:fill="#e1eefb">
+        <dc:Bounds x="4665" y="485" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Portal" bpmnElement="T_Portal" bioc:stroke="#1565c0" bioc:fill="#e1eefb">
+        <dc:Bounds x="4855" y="245" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_C_Bank" bpmnElement="C_Bank">
+        <dc:Bounds x="5102" y="2182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5060" y="2220" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Import" bpmnElement="T_Import" bioc:stroke="#1565c0" bioc:fill="#e1eefb">
+        <dc:Bounds x="5235" y="2165" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Match" bpmnElement="T_Match" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="5425" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Conf" bpmnElement="GW_Conf" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="5665" y="1935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5620" y="1987" width="140" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Clear" bpmnElement="T_Clear" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="5805" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Queue" bpmnElement="T_Queue" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="5805" y="2025" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Diff" bpmnElement="GW_Diff" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="6140" y="1935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6095" y="1987" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Clear" bpmnElement="E_Clear">
+        <dc:Bounds x="6147" y="1842" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6105" y="1880" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Disp" bpmnElement="S_Disp">
+        <dc:Bounds x="6242" y="362" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6200" y="400" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Case" bpmnElement="T_Case" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="6375" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Valid" bpmnElement="GW_Valid" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="6653" y="1935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6608" y="1987" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Close" bpmnElement="T_Close">
+        <dc:Bounds x="6603" y="1825" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Closed" bpmnElement="E_Closed">
+        <dc:Bounds x="6926" y="1842" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6876" y="1880" width="136" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Route" bpmnElement="T_Route" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="6869" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SP_Dispute" bpmnElement="SP_Dispute" isExpanded="true">
+        <dc:Bounds x="7060" y="1895" width="560" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SP_Start" bpmnElement="SP_Start">
+        <dc:Bounds x="7082" y="1942" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7055" y="1982" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Collab" bpmnElement="T_Collab">
+        <dc:Bounds x="7148" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Resolve" bpmnElement="T_Resolve">
+        <dc:Bounds x="7348" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SP_End" bpmnElement="SP_End">
+        <dc:Bounds x="7532" y="1942" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7505" y="1982" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_SP_Flow_1" bpmnElement="SP_Flow_1">
+        <di:waypoint x="7118" y="1960" />
+        <di:waypoint x="7148" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_52" bpmnElement="Flow_52">
+        <di:waypoint x="7298" y="1960" />
+        <di:waypoint x="7348" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_SP_Flow_2" bpmnElement="SP_Flow_2">
+        <di:waypoint x="7498" y="1960" />
+        <di:waypoint x="7532" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="DI_GW_Res" bpmnElement="GW_Res" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="7793" y="1935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7748" y="1987" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_CM" bpmnElement="E_CM">
+        <dc:Bounds x="7800" y="1842" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7840" y="1853" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_WO" bpmnElement="E_WO" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="8047" y="1942" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="8005" y="1980" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_MDG" bpmnElement="S_MDG">
+        <dc:Bounds x="352" y="882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="310" y="920" width="120" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_MDGRev" bpmnElement="T_MDGRev" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="485" y="865" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_MDGMaint" bpmnElement="T_MDGMaint">
+        <dc:Bounds x="675" y="865" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_MDGScore" bpmnElement="T_MDGScore" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="865" y="865" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_MDG" bpmnElement="E_MDG">
+        <dc:Bounds x="1064" y="882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1022" y="920" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_DS_Price" bpmnElement="DS_Price">
+        <dc:Bounds x="915" y="975" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="1027" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Day" bpmnElement="S_Day">
+        <dc:Bounds x="1492" y="602" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="640" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Dash" bpmnElement="T_Dash" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
+        <dc:Bounds x="1625" y="585" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Dash" bpmnElement="E_Dash">
+        <dc:Bounds x="1872" y="602" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1830" y="640" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Dun" bpmnElement="S_Dun">
+        <dc:Bounds x="1112" y="1942" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1070" y="1980" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Dun" bpmnElement="T_Dun" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="1245" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_Lvl" bpmnElement="GW_Lvl" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="1523" y="1935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1478" y="1987" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_DunEsc" bpmnElement="T_DunEsc" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="1701" y="1925" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_DunEsc" bpmnElement="E_DunEsc">
+        <dc:Bounds x="1986" y="1942" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1944" y="1980" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Rem" bpmnElement="E_Rem">
+        <dc:Bounds x="1530" y="2042" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1488" y="2080" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_S_Month" bpmnElement="S_Month">
+        <dc:Bounds x="1112" y="1602" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1070" y="1640" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Settle" bpmnElement="T_Settle" bioc:stroke="#2e7d32" bioc:fill="#e3f4e4">
+        <dc:Bounds x="1245" y="1585" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Settle" bpmnElement="E_Settle">
+        <dc:Bounds x="1492" y="1602" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="1640" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_GW_HardRel" bpmnElement="GW_HardRel" isMarkerVisible="true" bioc:stroke="#b8860b" bioc:fill="#fff4c2">
+        <dc:Bounds x="2720" y="1125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2675" y="1101" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Hard" bpmnElement="E_Hard" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="2592" y="1072" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2550" y="1034.5" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Soft" bpmnElement="T_HardAppr" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="2317" y="1085" width="165" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_T_Escal" bpmnElement="T_Escal" bioc:stroke="#c62828" bioc:fill="#fde3e3">
+        <dc:Bounds x="7535" y="2045" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Paid" bpmnElement="E_Paid">
+        <dc:Bounds x="7882" y="2042" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7832" y="2080" width="136" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_E_Escal" bpmnElement="E_Escal">
+        <dc:Bounds x="7752" y="2062" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7710" y="2100" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0rlcghf" bpmnElement="U_Monthly">
+        <dc:Bounds x="542" y="982" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="518" y="1020" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_B_SLA" bpmnElement="B_SLA">
+        <dc:Bounds x="7458" y="2007" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7330" y="2030" width="125" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="388" y="280" />
+        <di:waypoint x="627" y="280" />
+        <di:waypoint x="627" y="760" />
+        <di:waypoint x="865" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="1015" y="760" />
+        <di:waypoint x="1055" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1205" y="760" />
+        <di:waypoint x="1295" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1345" y="760" />
+        <di:waypoint x="1435" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1381" y="735" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1320" y="785" />
+        <di:waypoint x="1320" y="1240" />
+        <di:waypoint x="2005" y="1240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1328" y="1003" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1585" y="760" />
+        <di:waypoint x="1675" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1725" y="760" />
+        <di:waypoint x="1815" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1761" y="735" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1700" y="785" />
+        <di:waypoint x="1700" y="1240" />
+        <di:waypoint x="2005" y="1240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1708" y="1003" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1890" y="795" />
+        <di:waypoint x="1890" y="1240" />
+        <di:waypoint x="2005" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="2155" y="1240" />
+        <di:waypoint x="2245" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="2270" y="1215" />
+        <di:waypoint x="2270" y="1180" />
+        <di:waypoint x="2392" y="1180" />
+        <di:waypoint x="2392" y="1155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2235" y="1149" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2270" y="1265" />
+        <di:waypoint x="2270" y="1480" />
+        <di:waypoint x="2575" y="1480" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2285" y="1446" width="130" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="2295" y="1240" />
+        <di:waypoint x="2650" y="1240" />
+        <di:waypoint x="2650" y="1445" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2420" y="1218" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_72" bpmnElement="Flow_72">
+        <di:waypoint x="2482" y="1120" />
+        <di:waypoint x="2536" y="1120" />
+        <di:waypoint x="2536" y="1150" />
+        <di:waypoint x="2720" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_17" bpmnElement="Flow_17">
+        <di:waypoint x="2720" y="1150" />
+        <di:waypoint x="2530" y="1150" />
+        <di:waypoint x="2530" y="1480" />
+        <di:waypoint x="2575" y="1480" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2552" y="1130" width="47" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_73" bpmnElement="Flow_73">
+        <di:waypoint x="2720" y="1150" />
+        <di:waypoint x="2610" y="1150" />
+        <di:waypoint x="2610" y="1108" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2672" y="1173" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_18" bpmnElement="Flow_18">
+        <di:waypoint x="578" y="1340" />
+        <di:waypoint x="675" y="1340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_19" bpmnElement="Flow_19">
+        <di:waypoint x="825" y="1340" />
+        <di:waypoint x="922" y="1340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_20" bpmnElement="Flow_20">
+        <di:waypoint x="2725" y="1480" />
+        <di:waypoint x="2745" y="1480" />
+        <di:waypoint x="2745" y="2340" />
+        <di:waypoint x="2765" y="2340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_21" bpmnElement="Flow_21">
+        <di:waypoint x="2915" y="2340" />
+        <di:waypoint x="2955" y="2340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_22" bpmnElement="Flow_22">
+        <di:waypoint x="3105" y="2340" />
+        <di:waypoint x="3160" y="2340" />
+        <di:waypoint x="3160" y="1630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_74" bpmnElement="Flow_74">
+        <di:waypoint x="3185" y="1605" />
+        <di:waypoint x="3315" y="1605" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3205" y="1584" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_75" bpmnElement="Flow_75">
+        <di:waypoint x="3160" y="1630" />
+        <di:waypoint x="3160" y="1670" />
+        <di:waypoint x="3210" y="1670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3168" y="1650" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_23" bpmnElement="Flow_23">
+        <di:waypoint x="3235" y="1645" />
+        <di:waypoint x="3235" y="1615" />
+        <di:waypoint x="3315" y="1615" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3250" y="1620" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_24" bpmnElement="Flow_24">
+        <di:waypoint x="3260" y="1670" />
+        <di:waypoint x="3290" y="1670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3268" y="1650" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_76" bpmnElement="Flow_76">
+        <di:waypoint x="3340" y="1670" />
+        <di:waypoint x="3365" y="1670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3322" y="1645" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_77" bpmnElement="Flow_77">
+        <di:waypoint x="3315" y="1695" />
+        <di:waypoint x="3315" y="1743" />
+        <di:waypoint x="3365" y="1743" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3298" y="1719" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_29" bpmnElement="Flow_29">
+        <di:waypoint x="3445" y="1595" />
+        <di:waypoint x="4095" y="1595" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_82" bpmnElement="Flow_82">
+        <di:waypoint x="3480" y="1670" />
+        <di:waypoint x="3498" y="1670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_25" bpmnElement="Flow_25">
+        <di:waypoint x="3610" y="1670" />
+        <di:waypoint x="3628" y="1670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_78" bpmnElement="Flow_78">
+        <di:waypoint x="3480" y="1743" />
+        <di:waypoint x="3673" y="1743" />
+        <di:waypoint x="3673" y="1698" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_26" bpmnElement="Flow_26">
+        <di:waypoint x="3718" y="1670" />
+        <di:waypoint x="3735" y="1670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_27" bpmnElement="Flow_27">
+        <di:waypoint x="3771" y="1670" />
+        <di:waypoint x="3788" y="1670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_79" bpmnElement="Flow_79">
+        <di:waypoint x="3838" y="1670" />
+        <di:waypoint x="3858" y="1670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3838" y="1650" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_80" bpmnElement="Flow_80">
+        <di:waypoint x="3960" y="1670" />
+        <di:waypoint x="3978" y="1670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_81" bpmnElement="Flow_81">
+        <di:waypoint x="3813" y="1695" />
+        <di:waypoint x="3813" y="1735" />
+        <di:waypoint x="4029" y="1735" />
+        <di:waypoint x="4029" y="1698" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3892" y="1715" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_28" bpmnElement="Flow_28">
+        <di:waypoint x="4080" y="1670" />
+        <di:waypoint x="4170" y="1670" />
+        <di:waypoint x="4170" y="1655" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_30" bpmnElement="Flow_30">
+        <di:waypoint x="3428" y="2440" />
+        <di:waypoint x="3525" y="2440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_31" bpmnElement="Flow_31">
+        <di:waypoint x="3675" y="2440" />
+        <di:waypoint x="3772" y="2440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_32" bpmnElement="Flow_32">
+        <di:waypoint x="4245" y="1620" />
+        <di:waypoint x="4285" y="1620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_33" bpmnElement="Flow_33">
+        <di:waypoint x="4435" y="1620" />
+        <di:waypoint x="4475" y="1620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_34" bpmnElement="Flow_34">
+        <di:waypoint x="4625" y="1620" />
+        <di:waypoint x="4645" y="1620" />
+        <di:waypoint x="4645" y="520" />
+        <di:waypoint x="4665" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_35" bpmnElement="Flow_35">
+        <di:waypoint x="4815" y="520" />
+        <di:waypoint x="4835" y="520" />
+        <di:waypoint x="4835" y="280" />
+        <di:waypoint x="4855" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_36" bpmnElement="Flow_36">
+        <di:waypoint x="5005" y="280" />
+        <di:waypoint x="5054" y="280" />
+        <di:waypoint x="5054" y="2200" />
+        <di:waypoint x="5102" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_37" bpmnElement="Flow_37">
+        <di:waypoint x="5138" y="2200" />
+        <di:waypoint x="5235" y="2200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_38" bpmnElement="Flow_38">
+        <di:waypoint x="5385" y="2200" />
+        <di:waypoint x="5405" y="2200" />
+        <di:waypoint x="5405" y="1960" />
+        <di:waypoint x="5425" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_39" bpmnElement="Flow_39">
+        <di:waypoint x="5575" y="1960" />
+        <di:waypoint x="5665" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_40" bpmnElement="Flow_40">
+        <di:waypoint x="5715" y="1960" />
+        <di:waypoint x="5805" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5751" y="1935" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_41" bpmnElement="Flow_41">
+        <di:waypoint x="5690" y="1985" />
+        <di:waypoint x="5690" y="2060" />
+        <di:waypoint x="5805" y="2060" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5698" y="2013" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_42" bpmnElement="Flow_42">
+        <di:waypoint x="5955" y="1960" />
+        <di:waypoint x="6140" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_43" bpmnElement="Flow_43">
+        <di:waypoint x="5955" y="2060" />
+        <di:waypoint x="6165" y="2060" />
+        <di:waypoint x="6165" y="1985" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_44" bpmnElement="Flow_44">
+        <di:waypoint x="6165" y="1935" />
+        <di:waypoint x="6165" y="1878" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6173" y="1923" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_45" bpmnElement="Flow_45">
+        <di:waypoint x="6190" y="1960" />
+        <di:waypoint x="6375" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6211" y="1943" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_46" bpmnElement="Flow_46">
+        <di:waypoint x="6278" y="380" />
+        <di:waypoint x="6450" y="380" />
+        <di:waypoint x="6450" y="1925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_47" bpmnElement="Flow_47">
+        <di:waypoint x="6525" y="1960" />
+        <di:waypoint x="6653" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_48" bpmnElement="Flow_48">
+        <di:waypoint x="6678" y="1935" />
+        <di:waypoint x="6678" y="1895" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6686" y="1905" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_50" bpmnElement="Flow_50">
+        <di:waypoint x="6703" y="1960" />
+        <di:waypoint x="6869" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6777" y="1935" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_49" bpmnElement="Flow_49">
+        <di:waypoint x="6753" y="1860" />
+        <di:waypoint x="6926" y="1860" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_51" bpmnElement="Flow_51">
+        <di:waypoint x="7019" y="1960" />
+        <di:waypoint x="7060" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_53" bpmnElement="Flow_53">
+        <di:waypoint x="7620" y="1960" />
+        <di:waypoint x="7793" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_54" bpmnElement="Flow_54">
+        <di:waypoint x="7476" y="2043" />
+        <di:waypoint x="7476" y="2080" />
+        <di:waypoint x="7535" y="2080" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_55" bpmnElement="Flow_55">
+        <di:waypoint x="7685" y="2080" />
+        <di:waypoint x="7752" y="2080" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_56" bpmnElement="Flow_56">
+        <di:waypoint x="7818" y="1935" />
+        <di:waypoint x="7818" y="1878" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7828" y="1923" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_57" bpmnElement="Flow_57">
+        <di:waypoint x="7843" y="1960" />
+        <di:waypoint x="8047" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7924" y="1935" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_58" bpmnElement="Flow_58">
+        <di:waypoint x="7818" y="1985" />
+        <di:waypoint x="7818" y="2060" />
+        <di:waypoint x="7882" y="2060" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7825" y="2013" width="110" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_59" bpmnElement="Flow_59">
+        <di:waypoint x="388" y="900" />
+        <di:waypoint x="485" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_60" bpmnElement="Flow_60">
+        <di:waypoint x="635" y="900" />
+        <di:waypoint x="675" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_61" bpmnElement="Flow_61">
+        <di:waypoint x="825" y="900" />
+        <di:waypoint x="865" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_62" bpmnElement="Flow_62">
+        <di:waypoint x="1015" y="900" />
+        <di:waypoint x="1064" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_63" bpmnElement="Flow_63">
+        <di:waypoint x="1528" y="620" />
+        <di:waypoint x="1625" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_64" bpmnElement="Flow_64">
+        <di:waypoint x="1775" y="620" />
+        <di:waypoint x="1872" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_65" bpmnElement="Flow_65">
+        <di:waypoint x="1148" y="1960" />
+        <di:waypoint x="1245" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_66" bpmnElement="Flow_66">
+        <di:waypoint x="1395" y="1960" />
+        <di:waypoint x="1523" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_67" bpmnElement="Flow_67">
+        <di:waypoint x="1573" y="1960" />
+        <di:waypoint x="1701" y="1960" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1628" y="1935" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_68" bpmnElement="Flow_68">
+        <di:waypoint x="1548" y="1985" />
+        <di:waypoint x="1548" y="2042" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1556" y="2004" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_69" bpmnElement="Flow_69">
+        <di:waypoint x="1851" y="1960" />
+        <di:waypoint x="1986" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_70" bpmnElement="Flow_70">
+        <di:waypoint x="1148" y="1620" />
+        <di:waypoint x="1245" y="1620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_71" bpmnElement="Flow_71">
+        <di:waypoint x="1395" y="1620" />
+        <di:waypoint x="1492" y="1620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03xeh1l_di" bpmnElement="Flow_03xeh1l">
+        <di:waypoint x="578" y="1000" />
+        <di:waypoint x="790" y="1000" />
+        <di:waypoint x="920" y="935" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="DI_Insurer" bpmnElement="Insurer" isHorizontal="true">
+        <dc:Bounds x="550" y="2570" width="400" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Transport" bpmnElement="Transport" isHorizontal="true">
+        <dc:Bounds x="3400" y="2570" width="400" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Bank" bpmnElement="Bank" isHorizontal="true">
+        <dc:Bounds x="4920" y="2570" width="400" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Legend" bpmnElement="Legend">
+        <dc:Bounds x="1130" y="2315" width="760" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Assoc_2" bpmnElement="Assoc_2">
+        <di:waypoint x="965" y="1000" />
+        <di:waypoint x="1130" y="1000" />
+        <di:waypoint x="1130" y="795" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_1" bpmnElement="Assoc_1">
+        <di:waypoint x="750" y="935" />
+        <di:waypoint x="750" y="1000" />
+        <di:waypoint x="915" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_1" bpmnElement="Msg_1">
+        <di:waypoint x="370" y="150" />
+        <di:waypoint x="370" y="262" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="386" y="226" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_2" bpmnElement="Msg_2">
+        <di:waypoint x="4740" y="485" />
+        <di:waypoint x="4740" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4724" y="308" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_3" bpmnElement="Msg_3">
+        <di:waypoint x="4930" y="245" />
+        <di:waypoint x="4930" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4900" y="188" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_4" bpmnElement="Msg_4">
+        <di:waypoint x="6260" y="150" />
+        <di:waypoint x="6260" y="362" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="6239" y="246" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_5" bpmnElement="Msg_5">
+        <di:waypoint x="750" y="2570" />
+        <di:waypoint x="750" y="1375" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="723" y="1963" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_6" bpmnElement="Msg_6">
+        <di:waypoint x="3410" y="2570" />
+        <di:waypoint x="3410" y="2458" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3420" y="2516" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Msg_7" bpmnElement="Msg_7">
+        <di:waypoint x="5120" y="2570" />
+        <di:waypoint x="5120" y="2218" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5097" y="2384" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
